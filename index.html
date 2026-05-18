@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Quick Note App</title>
+
+    <link rel="stylesheet" href="/static/style.css">
+
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>Quick Note Application</h1>
+
+        <textarea
+            id="noteInput"
+            placeholder="Write your note here..."
+        ></textarea>
+
+        <button onclick="saveNote()">
+            Save Note
+        </button>
+
+        <h2>Saved Notes</h2>
+
+        <div id="notesContainer"></div>
+
+    </div>
+
+<script>
+
+async function saveNote() {
+
+    const note = document.getElementById("noteInput").value;
+
+    if(note.trim() === "") {
+
+        alert("Please enter a note");
+
+        return;
+    }
+
+    await fetch('/add_note', {
+
+        method: 'POST',
+
+        headers: {
+            'Content-Type': 'application/json'
+        },
+
+        body: JSON.stringify({
+            note: note
+        })
+    });
+
+    document.getElementById("noteInput").value = "";
+
+    loadNotes();
+}
+
+
+async function loadNotes() {
+
+    const response = await fetch('/get_notes');
+
+    const notes = await response.json();
+
+    const container = document.getElementById("notesContainer");
+
+    container.innerHTML = "";
+
+    notes.forEach(note => {
+
+        container.innerHTML += `
+
+            <div class="note-card">
+
+                <div class="note-text">
+                    ${note.content}
+                </div>
+
+                <button
+                    class="delete-btn"
+                    onclick="deleteNote(${note.id})"
+                >
+                    Delete
+                </button>
+
+            </div>
+
+        `;
+    });
+}
+
+
+async function deleteNote(id) {
+
+    await fetch(`/delete_note/${id}`, {
+
+        method: 'DELETE'
+    });
+
+    loadNotes();
+}
+
+
+loadNotes();
+
+</script>
+
+</body>
+</html>
